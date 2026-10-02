@@ -1,0 +1,47 @@
+<main class="category-form-page">
+  <header class="page-header">
+    <a routerLink="/categories" class="back-link"> ← Retour aux catégories </a>
+
+    <h1>
+      @if (categoryId === null) {
+        Nouvelle catégorie
+      } @else {
+        Modifier la catégorie
+      }
+    </h1>
+
+    <p>
+      @if (categoryId === null) {
+        Ajoute une nouvelle catégorie à ton application.
+      } @else {
+        Modifie le nom de cette catégorie.
+      }
+    </p>
+  </header>
+
+  <form class="category-form" #categoryForm="ngForm" (ngSubmit)="saveCategory()">
+    <mat-form-field appearance="outline">
+      <mat-label>Nom</mat-label>
+
+      <input matInput name="name" [(ngModel)]="name" required minlength="2" #nameInput="ngModel" />
+
+      @if (nameInput.invalid && nameInput.touched) {
+        <mat-error>
+          @if (nameInput.errors?.['required']) {
+            Le nom est obligatoire.
+          } @else if (nameInput.errors?.['minlength']) {
+            Le nom doit contenir au moins 2 caractères.
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="categoryForm.invalid">
+      @if (categoryId === null) {
+        Créer la catégorie
+      } @else {
+        Enregistrer les modifications
+      }
+    </button>
+  </form>
+</main>

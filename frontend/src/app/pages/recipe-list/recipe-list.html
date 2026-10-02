@@ -1,0 +1,36 @@
+<main class="recipes-page">
+  <header class="page-header">
+    <div>
+      <h1>Mes recettes</h1>
+      <p>{{ recipes.length }} recettes disponibles</p>
+    </div>
+
+    <a class="create-button" routerLink="/recipes/new"> + Nouvelle recette </a>
+  </header>
+
+  <section class="recipes-grid">
+    @for (recipe of recipes; track recipe.id) {
+      <a class="recipe-link" [routerLink]="['/recipes', recipe.id]">
+        <article class="recipe-card">
+          <div class="recipe-card__content">
+            <h2>{{ recipe.title }}</h2>
+
+            <p class="recipe-card__description">
+              {{ recipe.content }}
+            </p>
+
+            <div class="recipe-card__info">
+              <span class="duration"> ⏱ {{ recipe.duration }} min </span>
+
+              @for (category of recipe.categories; track category.id) {
+                <span class="category">
+                  {{ category.name }}
+                </span>
+              }
+            </div>
+          </div>
+        </article>
+      </a>
+    }
+  </section>
+</main>

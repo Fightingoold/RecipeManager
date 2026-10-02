@@ -1,0 +1,29 @@
+<main class="categories-page">
+  <header class="page-header">
+    <div>
+      <h1>Catégories</h1>
+      <p>{{ categories.length }} catégories disponibles</p>
+    </div>
+
+    <a class="create-button" routerLink="/categories/new"> + Nouvelle catégorie </a>
+  </header>
+
+  <section class="categories-list">
+    @for (category of categories; track category.id) {
+      <article class="category-card">
+        <div class="category-info">
+          <h2>{{ category.name }}</h2>
+          <p>{{ category.slug }}</p>
+        </div>
+
+        <div class="category-actions">
+          <a class="edit-button" [routerLink]="['/categories', category.id, 'edit']"> Modifier </a>
+
+          <button type="button" class="delete-button" (click)="deleteCategory(category)">
+            Supprimer
+          </button>
+        </div>
+      </article>
+    }
+  </section>
+</main>

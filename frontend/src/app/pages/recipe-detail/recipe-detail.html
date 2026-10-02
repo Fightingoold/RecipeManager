@@ -1,0 +1,37 @@
+<main class="recipe-detail-page">
+  @if (recipe) {
+    <a class="back-link" routerLink="/recipes"> ← Retour aux recettes </a>
+
+    <article class="recipe-detail">
+      <header class="recipe-header">
+        <p class="recipe-meta">RECETTE</p>
+
+        <h1>{{ recipe.title }}</h1>
+
+        <div class="recipe-info">
+          <span>⏱ {{ recipe.duration }} min</span>
+
+          @for (category of recipe.categories; track category.id) {
+            <span class="category">
+              {{ category.name }}
+            </span>
+          }
+        </div>
+      </header>
+
+      <div class="recipe-content">
+        <p>{{ recipe.content }}</p>
+      </div>
+
+      <div class="recipe-actions">
+        <a class="edit-button" [routerLink]="['/recipes', recipe.id, 'edit']"> Modifier </a>
+
+        <button type="button" class="delete-button" (click)="deleteRecipe()">Supprimer</button>
+      </div>
+    </article>
+  } @else {
+    <div class="loading">
+      <p>Chargement de la recette...</p>
+    </div>
+  }
+</main>

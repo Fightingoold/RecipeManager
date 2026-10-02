@@ -1,0 +1,115 @@
+<main class="recipe-form-page">
+  <header class="page-header">
+    <h1>
+      @if (recipeId === null) {
+        Nouvelle recette
+      } @else {
+        Modifier la recette
+      }
+    </h1>
+
+    <p>
+      @if (recipeId === null) {
+        Ajoute une nouvelle recette à ton application.
+      } @else {
+        Modifie les informations de cette recette.
+      }
+    </p>
+  </header>
+
+  <form class="recipe-form" #recipeForm="ngForm" (ngSubmit)="createRecipe()">
+    <mat-form-field appearance="outline">
+      <mat-label>Titre</mat-label>
+
+      <input
+        matInput
+        name="title"
+        [(ngModel)]="title"
+        required
+        minlength="2"
+        #titleInput="ngModel"
+      />
+
+      @if (titleInput.invalid && titleInput.touched) {
+        <mat-error>
+          @if (titleInput.errors?.['required']) {
+            Le titre est obligatoire.
+          } @else if (titleInput.errors?.['minlength']) {
+            Le titre doit contenir au moins 2 caractères.
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Durée</mat-label>
+
+      <input
+        matInput
+        type="number"
+        name="duration"
+        [(ngModel)]="duration"
+        required
+        min="1"
+        max="1440"
+        #durationInput="ngModel"
+      />
+
+      @if (durationInput.invalid && durationInput.touched) {
+        <mat-error>
+          @if (durationInput.errors?.['required']) {
+            La durée est obligatoire.
+          } @else if (durationInput.errors?.['min']) {
+            La durée doit être supérieure à 0 minute.
+          } @else if (durationInput.errors?.['max']) {
+            La durée ne peut pas dépasser 1440 minutes.
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Catégories</mat-label>
+
+      <mat-select name="categories" [(ngModel)]="selectedCategories" multiple>
+        @for (category of categories; track category.id) {
+          <mat-option [value]="category.id">
+            {{ category.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+
+      <textarea
+        matInput
+        name="content"
+        rows="6"
+        [(ngModel)]="content"
+        required
+        minlength="5"
+        #contentInput="ngModel"
+      ></textarea>
+
+      @if (contentInput.invalid && contentInput.touched) {
+        <mat-error>
+          @if (contentInput.errors?.['required']) {
+            La description est obligatoire.
+          } @else if (contentInput.errors?.['minlength']) {
+            La description doit contenir au moins 5 caractères.
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="recipeForm.invalid">
+      @if (recipeId === null) {
+        Créer la recette
+      } @else {
+        Enregistrer les modifications
+      }
+    </button>
+  </form>
+</main>

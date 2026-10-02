@@ -1,0 +1,25 @@
+<nav class="main-nav">
+  <div class="nav-container">
+    <a class="nav-logo" routerLink="/recipes"> Recipe Manager </a>
+
+    <div class="nav-links">
+      <a
+        routerLink="/recipes"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Recettes
+      </a>
+
+      <a
+        routerLink="/categories"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Catégories
+      </a>
+    </div>
+  </div>
+</nav>
+
+<router-outlet></router-outlet>
