@@ -1,391 +1,173 @@
 # Recipe Manager
 
-Application web de gestion de recettes développée avec Angular et Symfony.
+Application web de gestion de recettes. L'interface est développée avec Angular et communique avec une API REST Symfony, qui enregistre les données dans Microsoft SQL Server.
 
-Le projet repose sur une architecture séparant le frontend et le backend :
+## Sommaire
 
-- **Frontend** : Angular 22
-- **Backend** : Symfony
-- **API** : API REST
-- **Base de données** : Microsoft SQL Server
-- **Gestion de la base de données** : SQL Server Management Studio (SSMS)
-
-L'objectif du projet est de mettre en pratique le développement d'une application web complète avec une séparation claire entre l'interface utilisateur, l'API et la base de données.
-
----
+- [Fonctionnalités](#fonctionnalités)
+- [Technologies](#technologies)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Installation et lancement](#installation-et-lancement)
+- [Routes de l'application](#routes-de-lapplication)
+- [API REST](#api-rest)
+- [Structure du projet](#structure-du-projet)
 
 ## Fonctionnalités
 
 ### Recettes
 
-- Affichage de toutes les recettes
-- Consultation d'une recette
-- Création d'une recette
-- Modification d'une recette
-- Suppression d'une recette
-- Association de plusieurs catégories à une recette
-- Validation des formulaires
+- Consulter la liste des recettes et le détail d'une recette
+- Créer, modifier et supprimer une recette
+- Associer une ou plusieurs catégories à une recette
+- Valider les champs des formulaires
 
 ### Catégories
 
-- Affichage de toutes les catégories
-- Création d'une catégorie
-- Modification d'une catégorie
-- Suppression d'une catégorie
-- Génération automatique du slug
-- Association avec les recettes
-
----
+- Consulter, créer, modifier et supprimer des catégories
+- Générer automatiquement un slug à partir du nom
+- Associer les catégories aux recettes
 
 ## Technologies
 
-### Frontend
-
-- Angular 22
-- TypeScript
-- Angular Material
-- RxJS
-- HTML
-- CSS
-
-### Backend
-
-- Symfony
-- PHP
-- Doctrine ORM
-- Symfony Serializer
-- Symfony Validator
-- Nelmio CORS
-- Doctrine Migrations
-
-### Base de données
-
-- Microsoft SQL Server
-- SQL Server Management Studio (SSMS)
-
----
+| Partie | Technologies principales |
+| --- | --- |
+| Interface | Angular 22, TypeScript, Angular Material, RxJS |
+| API | Symfony 8.1, PHP 8.4+, Doctrine ORM, Symfony Validator et Serializer |
+| Base de données | Microsoft SQL Server |
+| Outil d'administration de la base | SQL Server Management Studio (SSMS, facultatif) |
 
 ## Architecture
 
-Le projet est organisé en deux applications distinctes :
+Le dépôt contient deux applications indépendantes :
 
-Recipe Manager/
-│
-├── frontend/
-│ └── Application Angular
-│
-├── Tutosymfony/
-│ └── API Symfony
-│
-└── README.md
+- **`frontend/`** : interface Angular, servie en développement sur `http://localhost:4200`.
+- **`backend/`** : API REST Symfony, servie en développement sur `http://localhost:8000`.
 
-Angular est responsable de l'ensemble de l'interface utilisateur.
+Le navigateur envoie des requêtes HTTP (JSON) depuis Angular à Symfony. Symfony utilise Doctrine ORM pour lire et écrire dans SQL Server. Une recette peut être associée à plusieurs catégories, et une catégorie à plusieurs recettes.
 
-Symfony fonctionne uniquement comme une API REST. Il ne sert pas de pages HTML.
+## Prérequis
 
-La communication entre les deux applications se fait via des requêtes HTTP utilisant principalement des données au format JSON.
+Installez les outils suivants avant de démarrer :
 
-┌──────────────────┐
-│ Angular │
-│ Frontend │
-└────────┬─────────┘
-│
-│ HTTP / JSON
-▼
-┌──────────────────┐
-│ Symfony │
-│ REST API │
-└────────┬─────────┘
-│
-│ Doctrine ORM
-▼
-┌──────────────────┐
-│ SQL Server │
-│ Database │
-└──────────────────┘
-│
-▼
-SSMS
-API REST
+- PHP 8.4 ou une version ultérieure, avec Composer
+- L'extension PHP **PDO_SQLSRV**, compatible avec votre version de PHP
+- Node.js et npm
+- Une instance Microsoft SQL Server accessible depuis votre machine
 
-L'API Symfony est accessible sur :
+SSMS est facultatif : il permet d'administrer SQL Server, mais n'est pas nécessaire pour lancer les applications.
 
-http://localhost:8000
-Recettes
-Méthode Endpoint Description
-GET /api/recipes Récupérer toutes les recettes
-GET /api/recipes/{id} Récupérer une recette
-POST /api/recipes Créer une recette
-PUT /api/recipes/{id} Modifier une recette
-DELETE /api/recipes/{id} Supprimer une recette
-Catégories
-Méthode Endpoint Description
-GET /api/categories Récupérer toutes les catégories
-POST /api/categories Créer une catégorie
-PUT /api/categories/{id} Modifier une catégorie
-DELETE /api/categories/{id} Supprimer une catégorie
-Routes Angular
+## Installation et lancement
 
-L'application Angular est accessible sur :
+### 1. Configurer la base de données
 
-http://localhost:4200
-Recettes
-Route Fonction
-/recipes Liste des recettes
-/recipes/new Création d'une recette
-/recipes/:id Détail d'une recette
-/recipes/:id/edit Modification d'une recette
-Catégories
-Route Fonction
-/categories Liste des catégories
-/categories/new Création d'une catégorie
-/categories/:id/edit Modification d'une catégorie
-Base de données
+Créez une base de données dans votre instance SQL Server, puis créez le fichier local `backend/.env.local`. Renseignez les paramètres suivants avec les valeurs de votre environnement :
 
-Le projet utilise Microsoft SQL Server comme système de gestion de base de données.
+```dotenv
+DB_HOST=127.0.0.1
+DB_NAME=RecipeManager
+DB_USER=votre_utilisateur
+DB_PASSWORD=votre_mot_de_passe
+CORS_ALLOW_ORIGIN='^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'
+```
 
-La base peut être administrée avec SQL Server Management Studio (SSMS).
+Le compte indiqué doit avoir les droits nécessaires sur la base. Adaptez `DB_HOST`, `DB_NAME`, `DB_USER` et `DB_PASSWORD` à votre configuration SQL Server.
 
-Les principales entités de l'application sont :
+> `backend/.env.local` contient des paramètres locaux et potentiellement sensibles : ne publiez jamais vos identifiants et ne les ajoutez pas au dépôt.
 
-Recipe
-Categories
+### 2. Installer le backend et créer les tables
 
-Une recette peut être associée à plusieurs catégories grâce à une relation ManyToMany.
+Dans un terminal, à la racine du dépôt :
 
-Recipe
-│
-│ ManyToMany
-│
-▼
-Categories
-
-Doctrine ORM est utilisé par Symfony pour communiquer avec SQL Server et gérer les entités.
-
-Les migrations Doctrine permettent de faire évoluer la structure de la base de données.
-
-Installation
-Prérequis
-
-Pour lancer le projet, les éléments suivants sont nécessaires :
-
-Node.js
-npm
-PHP
-Composer
-Microsoft SQL Server
-SQL Server Management Studio (SSMS)
-Installation du backend
-
-Se placer dans le dossier Symfony :
-
-cd Tutosymfony
-
-Installer les dépendances PHP :
-
+```bash
+cd backend
 composer install
-Configuration de la base de données
-
-La connexion à SQL Server est configurée avec la variable DATABASE_URL.
-
-Les informations sensibles doivent être placées dans un fichier local :
-
-Tutosymfony/.env.local
-
-Exemple :
-
-DATABASE_URL="sqlsrv://USER:PASSWORD@127.0.0.1:1433/DATABASE"
-
-Les valeurs USER, PASSWORD et DATABASE doivent être adaptées à votre environnement SQL Server.
-
-Le fichier .env.local contient des informations sensibles et ne doit pas être envoyé sur GitHub.
-
-Migrations
-
-Pour exécuter les migrations :
-
 php bin/console doctrine:migrations:migrate
-Lancer le serveur Symfony
+```
 
-Le projet utilise actuellement le serveur PHP intégré :
+La commande de migration crée ou met à jour le schéma de la base de données. Vérifiez que la connexion SQL Server est configurée avant de l'exécuter.
 
+### 3. Démarrer l'API
+
+Dans le dossier `backend`, lancez le serveur PHP intégré :
+
+```bash
 php -S localhost:8000 -t public
+```
 
-L'API est alors disponible sur :
+L'API est alors accessible à l'adresse `http://localhost:8000`.
 
-http://localhost:8000
-Installation du frontend
+### 4. Installer et démarrer l'interface
 
-Se placer dans le dossier Angular :
+Ouvrez un second terminal à la racine du dépôt, puis exécutez :
 
+```bash
 cd frontend
-
-Installer les dépendances :
-
 npm install
+npm start
+```
 
-Lancer le serveur de développement :
+Ouvrez ensuite `http://localhost:4200/recipes` dans votre navigateur. Laissez les deux serveurs actifs pendant l'utilisation de l'application.
 
-ng serve
+### Configuration CORS
 
-L'application est alors disponible sur :
+En développement, Symfony autorise les origines locales définies par `CORS_ALLOW_ORIGIN` dans `backend/.env.local`. La configuration se trouve dans [`backend/config/packages/nelmio_cors.yaml`](backend/config/packages/nelmio_cors.yaml). Si l'interface ne parvient pas à contacter l'API, vérifiez cette valeur ainsi que l'adresse `http://localhost:8000`.
 
-http://localhost:4200
-Configuration CORS
+## Routes de l'application
 
-Le backend autorise les requêtes provenant de l'application Angular :
+| URL | Fonction |
+| --- | --- |
+| `/recipes` | Liste des recettes |
+| `/recipes/new` | Création d'une recette |
+| `/recipes/:id` | Détail d'une recette |
+| `/recipes/:id/edit` | Modification d'une recette |
+| `/categories` | Liste des catégories |
+| `/categories/new` | Création d'une catégorie |
+| `/categories/:id/edit` | Modification d'une catégorie |
 
-http://localhost:4200
+Dans les routes, `:id` représente l'identifiant de la recette ou de la catégorie.
 
-La configuration CORS se trouve dans :
+## API REST
 
-Tutosymfony/config/packages/nelmio_cors.yaml
+Toutes les routes de l'API sont préfixées par `/api` et renvoient des données JSON.
 
-Cela permet à Angular de communiquer avec l'API Symfony pendant le développement local.
+### Recettes
 
-Organisation du backend
-Tutosymfony/
-│
-├── config/
-│ └── packages/
-│
-├── migrations/
-│
-├── public/
-│
-├── src/
-│ ├── Controller/
-│ │ └── Api/
-│ │ ├── CategoryController.php
-│ │ └── RecipeController.php
-│ │
-│ ├── Entity/
-│ │ ├── Categories.php
-│ │ └── Recipe.php
-│ │
-│ └── Repository/
-│ ├── CategoriesRepository.php
-│ └── RecipeRepository.php
-│
-├── .env
-├── .env.local
-├── composer.json
-└── symfony.lock
-Organisation du frontend
-frontend/
-│
-├── src/
-│ ├── app/
-│ │ │
-│ │ ├── models/
-│ │ │ └── recipe.ts
-│ │ │
-│ │ ├── pages/
-│ │ │ ├── recipe-list/
-│ │ │ ├── recipe-detail/
-│ │ │ ├── recipe-form/
-│ │ │ ├── category-list/
-│ │ │ └── category-form/
-│ │ │
-│ │ ├── services/
-│ │ │ ├── recipe.ts
-│ │ │ └── category.ts
-│ │ │
-│ │ ├── app.config.ts
-│ │ ├── app.routes.ts
-│ │ ├── app.ts
-│ │ └── app.html
-│ │
-│ ├── main.ts
-│ └── styles.css
-│
-├── package.json
-└── angular.json
-Gestion des formulaires
+| Méthode | Route | Action |
+| --- | --- | --- |
+| `GET` | `/api/recipes` | Récupérer toutes les recettes |
+| `GET` | `/api/recipes/{id}` | Récupérer une recette |
+| `POST` | `/api/recipes` | Créer une recette |
+| `PUT` | `/api/recipes/{id}` | Modifier une recette |
+| `DELETE` | `/api/recipes/{id}` | Supprimer une recette |
 
-Les formulaires Angular utilisent :
+### Catégories
 
-Angular Forms
-Angular Material
-Validation côté frontend
+| Méthode | Route | Action |
+| --- | --- | --- |
+| `GET` | `/api/categories` | Récupérer toutes les catégories |
+| `POST` | `/api/categories` | Créer une catégorie |
+| `PUT` | `/api/categories/{id}` | Modifier une catégorie |
+| `DELETE` | `/api/categories/{id}` | Supprimer une catégorie |
 
-Les champs obligatoires sont contrôlés avant l'envoi des données à l'API.
+## Structure du projet
 
-Par exemple, une recette doit posséder :
-
-un titre valide ;
-une description ;
-une durée comprise entre 1 et 1440 minutes.
-
-Les catégories possèdent également un nom obligatoire.
-
-Sécurité et variables d'environnement
-
-Les informations sensibles ne doivent jamais être directement présentes dans le code source ou dans le dépôt Git.
-
-La configuration locale utilise notamment :
-
-Tutosymfony/.env.local
-
-Ce fichier doit être ignoré par Git.
-
-Exemple de configuration :
-
-DATABASE_URL="sqlsrv://USER:PASSWORD@127.0.0.1:1433/DATABASE"
-
-Le mot de passe réel de la base de données ne doit jamais être publié sur GitHub.
-
-Pour partager le projet, seule une configuration générique doit être indiquée dans la documentation.
-
-Objectifs du projet
-
-Ce projet m'a permis de travailler sur plusieurs aspects du développement web :
-
-Création d'une API REST avec Symfony
-Création d'une interface avec Angular
-Communication frontend / backend
-Utilisation de TypeScript
-Utilisation d'Angular Material
-Gestion d'une base de données SQL Server
-Utilisation de Doctrine ORM
-Création et gestion des migrations
-Relations entre entités
-Opérations CRUD
-Gestion des formulaires
-Validation des données
-Routing Angular
-Services Angular
-Gestion du CORS
-Séparation frontend / backend
-Organisation d'une application web complète
-Lancement du projet
-
-Pour utiliser l'application en développement, deux serveurs doivent être lancés.
-
-1. Backend
-
-Dans Tutosymfony :
-
-php -S localhost:8000 -t public 2. Frontend
-
-Dans frontend :
-
-ng serve
-
-Puis ouvrir :
-
-http://localhost:4200
-Statut du projet
-
-Projet fonctionnel.
-
-Les fonctionnalités principales sont actuellement implémentées :
-
-Gestion des recettes
-Gestion des catégories
-CRUD complet
-Association recettes / catégories
-API REST Symfony
-Interface Angular
-Validation des formulaires
-Connexion à SQL Server
+```text
+RecipeManager/
+├── backend/
+│   ├── config/       # Configuration Symfony
+│   ├── migrations/   # Migrations Doctrine
+│   ├── src/
+│   │   ├── Controller/Api/
+│   │   ├── Entity/
+│   │   └── Repository/
+│   └── composer.json
+├── frontend/
+│   ├── src/app/
+│   │   ├── models/
+│   │   ├── pages/
+│   │   └── services/
+│   ├── angular.json
+│   └── package.json
+└── README.md
+```
