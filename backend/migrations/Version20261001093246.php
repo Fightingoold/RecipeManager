@@ -30,15 +30,6 @@ final class Version20261001093246 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('CREATE SCHEMA db_accessadmin');
-        $this->addSql('CREATE SCHEMA db_backupoperator');
-        $this->addSql('CREATE SCHEMA db_datareader');
-        $this->addSql('CREATE SCHEMA db_datawriter');
-        $this->addSql('CREATE SCHEMA db_ddladmin');
-        $this->addSql('CREATE SCHEMA db_denydatareader');
-        $this->addSql('CREATE SCHEMA db_denydatawriter');
-        $this->addSql('CREATE SCHEMA db_owner');
-        $this->addSql('CREATE SCHEMA db_securityadmin');
         $this->addSql('ALTER TABLE recipe_categories DROP CONSTRAINT FK_738DC00B59D8A214');
         $this->addSql('ALTER TABLE recipe_categories DROP CONSTRAINT FK_738DC00BA21214B7');
         $this->addSql('DROP TABLE recipe_categories');
