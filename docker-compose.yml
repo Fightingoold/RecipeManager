@@ -1,0 +1,64 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: recipemanager_db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Password123"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'YourStrong!Password123' -C -Q 'SELECT 1' || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: >
+      /bin/bash -c "/opt/mssql-tools18/bin/sqlcmd -S db -U sa -P 'YourStrong!Password123' -C -Q 'IF DB_ID(\"RecipeManager\") IS NULL CREATE DATABASE RecipeManager;'"
+
+  backend:
+    build:
+      context: ./backend
+    container_name: recipemanager_api
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: dev
+      APP_SECRET: "docker_dev_secret_change_me"
+      DB_HOST: db
+      DB_NAME: RecipeManager
+      DB_USER: sa
+      DB_PASSWORD: "YourStrong!Password123"
+      CORS_ALLOW_ORIGIN: "^https?://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?$$"
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "php bin/console doctrine:migrations:migrate --no-interaction && php -S 0.0.0.0:8000 -t public"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: recipemanager_front
+    depends_on:
+      - backend
+    ports:
+      - "4200:4200"
+
+volumes:
+  mssql_data:
